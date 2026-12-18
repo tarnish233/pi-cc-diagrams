@@ -1,0 +1,12 @@
+node_modules/
+.pi/
+.DS_Store
+.npmrc
+.env
+.env.*
+*.tgz
+*.log
+
+# Local Rex acceptance-test output. Keep the curated examples in examples/.
+/docs/diagrams/preview-qa-case.svg
+/docs/diagrams/deepseek-v41-flash-architecture.svg

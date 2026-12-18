@@ -1,0 +1,201 @@
+<svg xmlns="http://www.w3.org/2000/svg" id="interactive-architecture" width="100%" height="100%" viewBox="0 0 1304 610" role="group" aria-labelledby="title description">
+  <title id="title">订单处理架构 · 交互版</title>
+  <desc id="description">点击或键盘激活节点查看详情。用滚轮或按钮缩放，放大后拖动空白处平移。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path fill="#94a3b8" d="M0 0 L10 5 L0 10 Z"/>
+    </marker>
+  </defs>
+  <style>
+    #interactive-architecture { background: #080f1d; }
+    text { fill: #e2e8f0; font-family: 'PingFang SC', 'Noto Sans CJK SC', sans-serif; user-select: none; }
+    .title { fill: #f8fafc; font-size: 29px; font-weight: 700; }
+    .label { fill: #f8fafc; font-size: 22px; font-weight: 700; }
+    .muted { fill: #a7b5cb; }
+    .hint, .lane { font-size: 17px; }
+    .details { font-size: 17px; }
+    .edge { fill: none; stroke: #94a3b8; stroke-width: 2.5; marker-end: url(#arrow); }
+    .node, .control { cursor: pointer; }
+    .node rect, .control rect { stroke: transparent; stroke-width: 2.5; }
+    .node:hover rect, .node:focus rect, .control:hover rect, .control:focus rect { stroke: #a5b4fc; }
+    .node[aria-pressed='true'] rect { stroke: #fbbf24; }
+    .control[aria-disabled='true'] { opacity: .45; cursor: default; }
+    #diagram-viewport { overflow: hidden; touch-action: none; }
+    #diagram-viewport[data-zoomed='true'] { cursor: grab; }
+    #diagram-viewport[data-dragging='true'] { cursor: grabbing; }
+  </style>
+  <rect width="1304" height="610" rx="20" fill="#080f1d"/>
+  <text x="24" y="43" class="title">订单处理架构</text>
+  <text id="interaction-tip" x="24" y="71" class="hint muted">静态预览 · 打开原 SVG 可点击节点、缩放和平移</text>
+
+  <g id="interactive-controls" visibility="hidden">
+  <g id="zoom-out" class="control" transform="translate(988 26)" tabindex="0" role="button" aria-label="缩小">
+    <rect width="44" height="38" rx="8" fill="#1e293b"/>
+    <text x="22" y="26" text-anchor="middle" class="label">−</text>
+  </g>
+  <text id="zoom-level" x="1072" y="51" text-anchor="middle" class="hint">100%</text>
+  <g id="zoom-in" class="control" transform="translate(1111 26)" tabindex="0" role="button" aria-label="放大">
+    <rect width="44" height="38" rx="8" fill="#1e293b"/>
+    <text x="22" y="26" text-anchor="middle" class="label">+</text>
+  </g>
+  <g id="reset-view" class="control" transform="translate(1168 26)" tabindex="0" role="button" aria-label="重置视图">
+    <rect width="112" height="38" rx="8" fill="#1e293b"/>
+    <text x="56" y="25" text-anchor="middle" class="hint">重置视图</text>
+  </g>
+  </g>
+
+  <svg id="diagram-viewport" x="24" y="100" width="940" height="470" viewBox="0 0 960 480">
+    <rect width="960" height="480" rx="20" fill="#0f172a"/>
+    <rect x="34" y="36" width="892" height="176" rx="16" fill="#172554"/>
+    <text x="54" y="77" class="lane muted">同步接入</text>
+    <rect x="34" y="236" width="892" height="206" rx="16" fill="#123031"/>
+    <text x="54" y="276" class="lane muted">异步处理</text>
+    <path class="edge" d="M264 141 H365"/>
+    <path class="edge" d="M584 141 H685"/>
+    <path class="edge" d="M799 178 V314"/>
+    <path class="edge" d="M694 361 H593"/>
+    <path class="edge" d="M374 361 H273"/>
+
+    <g id="node-client" class="node" data-node="client" tabindex="0" role="button" aria-pressed="true" aria-label="客户端">
+      <rect x="54" y="104" width="210" height="74" rx="10" fill="#1e40af"/>
+      <text x="159" y="149" text-anchor="middle" class="label">客户端</text>
+    </g>
+    <g id="node-api" class="node" data-node="api" tabindex="0" role="button" aria-label="订单 API">
+      <rect x="374" y="104" width="210" height="74" rx="10" fill="#1e40af"/>
+      <text x="479" y="149" text-anchor="middle" class="label">订单 API</text>
+    </g>
+    <g id="node-queue" class="node" data-node="queue" tabindex="0" role="button" aria-label="消息队列">
+      <rect x="694" y="104" width="210" height="74" rx="10" fill="#1e40af"/>
+      <text x="799" y="149" text-anchor="middle" class="label">消息队列</text>
+    </g>
+    <g id="node-worker" class="node" data-node="worker" tabindex="0" role="button" aria-label="订单处理器">
+      <rect x="694" y="323" width="210" height="76" rx="10" fill="#115e59"/>
+      <text x="799" y="369" text-anchor="middle" class="label">订单处理器</text>
+    </g>
+    <g id="node-database" class="node" data-node="database" tabindex="0" role="button" aria-label="订单库">
+      <rect x="374" y="323" width="210" height="76" rx="10" fill="#115e59"/>
+      <text x="479" y="369" text-anchor="middle" class="label">订单库</text>
+    </g>
+    <g id="node-notify" class="node" data-node="notify" tabindex="0" role="button" aria-label="用户通知">
+      <rect x="54" y="323" width="210" height="76" rx="10" fill="#115e59"/>
+      <text x="159" y="369" text-anchor="middle" class="label">用户通知</text>
+    </g>
+  </svg>
+
+  <rect x="988" y="100" width="292" height="470" rx="20" fill="#0f172a"/>
+  <text x="1012" y="145" class="hint muted">节点详情</text>
+  <g role="status" aria-live="polite">
+    <text id="detail-stage" x="1012" y="183" class="hint muted">同步接入</text>
+    <text id="detail-name" x="1012" y="224" class="title">客户端</text>
+    <text id="detail-body" x="1012" y="270" class="details"><tspan x="1012">发起下单请求，携带商品</tspan><tspan x="1012" dy="27">和收货信息。</tspan><tspan x="1012" dy="27">受理成功后可查询状态。</tspan></text>
+    <path d="M1012 369 H1256" stroke="#334155"/>
+    <text id="detail-prev" x="1012" y="407" class="details">上游：链路起点</text>
+    <text id="detail-next" x="1012" y="439" class="details">下游：订单 API</text>
+  </g>
+  <text id="keyboard-tip" x="1012" y="535" class="hint muted" visibility="hidden">也可用 Tab 和 Enter 操作</text>
+
+  <script><![CDATA[
+    (() => {
+      const byId = (id) => document.getElementById(id);
+      const root = byId('interactive-architecture');
+      const viewport = byId('diagram-viewport');
+      const nodeElements = [...viewport.querySelectorAll('[data-node]')];
+      const W = 960, H = 480;
+      let view = { x: 0, y: 0, scale: 1 };
+      let drag;
+      const nodes = {
+        client: ['同步接入', '客户端', ['发起下单请求，携带商品', '和收货信息。', '受理成功后可查询状态。'], '链路起点', '订单 API'],
+        api: ['同步接入', '订单 API', ['验证身份和请求参数。', '将已受理订单交给队列，', '快速返回受理结果。'], '客户端', '消息队列'],
+        queue: ['同步接入', '消息队列', ['暂存待处理订单，吸收', '突发流量并隔离下游故障。', '允许处理器按需异步拉取。'], '订单 API', '订单处理器'],
+        worker: ['异步处理', '订单处理器', ['消费订单消息并执行业务', '校验。处理失败时重试，', '重复消息按订单号去重。'], '消息队列', '订单库'],
+        database: ['异步处理', '订单库', ['持久化订单与状态变更。', '它是查询最终订单状态的', '权威来源。'], '订单处理器', '用户通知'],
+        notify: ['异步处理', '用户通知', ['根据已落库的状态变更', '发送确认消息。通知失败', '可重发，不回滚订单。'], '订单库', '链路终点'],
+      };
+
+      function activate(element, action) {
+        element.addEventListener('click', action);
+        element.addEventListener('keydown', (event) => {
+          if (event.key === 'Enter' || event.key === ' ') {
+            event.preventDefault();
+            action();
+          }
+        });
+      }
+
+      function selectNode(key) {
+        const [stage, name, lines, before, after] = nodes[key];
+        nodeElements.forEach((node) => node.setAttribute('aria-pressed', String(node.getAttribute('data-node') === key)));
+        byId('detail-stage').textContent = stage;
+        byId('detail-name').textContent = name;
+        byId('detail-prev').textContent = '上游：' + before;
+        byId('detail-next').textContent = '下游：' + after;
+        byId('detail-body').replaceChildren(...lines.map((line, i) => {
+          const span = document.createElementNS(root.namespaceURI, 'tspan');
+          span.setAttribute('x', '1012');
+          span.setAttribute('dy', i ? '27' : '0');
+          span.textContent = line;
+          return span;
+        }));
+      }
+
+      const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+      function draw({ x, y, scale }) {
+        const width = W / scale, height = H / scale;
+        view = { x: clamp(x, 0, W - width), y: clamp(y, 0, H - height), scale };
+        viewport.setAttribute('viewBox', [view.x, view.y, width, height].join(' '));
+        viewport.setAttribute('data-zoomed', String(scale > 1));
+        byId('zoom-level').textContent = Math.round(scale * 100) + '%';
+        byId('zoom-out').setAttribute('aria-disabled', String(scale <= 1));
+        byId('zoom-in').setAttribute('aria-disabled', String(scale >= 3));
+      }
+      function zoom(factor, anchor = { x: view.x + W / view.scale / 2, y: view.y + H / view.scale / 2 }) {
+        const scale = clamp(view.scale * factor, 1, 3);
+        const ratio = view.scale / scale;
+        draw({ scale, x: anchor.x - (anchor.x - view.x) * ratio, y: anchor.y - (anchor.y - view.y) * ratio });
+      }
+      function point(event, inverse) {
+        const p = root.createSVGPoint();
+        p.x = event.clientX;
+        p.y = event.clientY;
+        return p.matrixTransform(inverse);
+      }
+
+      nodeElements.forEach((node) => activate(node, () => selectNode(node.getAttribute('data-node'))));
+      activate(byId('zoom-in'), () => zoom(1.25));
+      activate(byId('zoom-out'), () => zoom(0.8));
+      activate(byId('reset-view'), () => draw({ x: 0, y: 0, scale: 1 }));
+      viewport.addEventListener('wheel', (event) => {
+        const matrix = viewport.getScreenCTM();
+        if (!matrix || !event.deltaY) return;
+        event.preventDefault();
+        zoom(event.deltaY < 0 ? 1.15 : 1 / 1.15, point(event, matrix.inverse()));
+      }, { passive: false });
+      viewport.addEventListener('pointerdown', (event) => {
+        if (view.scale <= 1 || event.button !== 0 || drag || event.target.closest('[data-node]')) return;
+        const matrix = viewport.getScreenCTM();
+        if (!matrix) return;
+        const inverse = matrix.inverse();
+        drag = { pointer: event.pointerId, inverse, start: point(event, inverse), initial: view };
+        viewport.setPointerCapture(event.pointerId);
+        viewport.setAttribute('data-dragging', 'true');
+      });
+      viewport.addEventListener('pointermove', (event) => {
+        if (drag?.pointer !== event.pointerId) return;
+        const p = point(event, drag.inverse);
+        draw({ scale: drag.initial.scale, x: drag.initial.x + drag.start.x - p.x, y: drag.initial.y + drag.start.y - p.y });
+      });
+      function endDrag(event) {
+        if (drag?.pointer !== event.pointerId) return;
+        drag = undefined;
+        viewport.removeAttribute('data-dragging');
+      }
+      ['pointerup', 'pointercancel', 'lostpointercapture'].forEach((type) => viewport.addEventListener(type, endDrag));
+      selectNode('client');
+      draw(view);
+      byId('interactive-controls').removeAttribute('visibility');
+      byId('keyboard-tip').removeAttribute('visibility');
+      byId('interaction-tip').textContent = '点击节点看详情 · 滚轮缩放 · 放大后拖动空白处平移';
+      root.setAttribute('data-ready', 'true');
+    })();
+  ]]></script>
+</svg>

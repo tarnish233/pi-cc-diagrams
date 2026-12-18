@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="480" viewBox="0 0 960 480">
+  <title>订单处理架构</title>
+  <desc>订单经 API 和队列进入异步处理，成功后写入订单库并发出通知。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto" markerUnits="userSpaceOnUse">
+      <path fill="#94a3b8" d="M0 0 L10 5 L0 10 Z"/>
+    </marker>
+    <style>
+      text { font-family: 'PingFang SC', 'Noto Sans CJK SC', sans-serif; }
+      .heading { fill: #f8fafc; font-size: 34px; font-weight: bold; }
+      .label { fill: #f1f5f9; font-size: 23px; font-weight: bold; }
+      .detail { fill: #cbd5e1; font-size: 18px; }
+      .lane { fill: #94a3b8; font-size: 19px; font-weight: bold; }
+      .edge { fill: none; stroke: #94a3b8; stroke-width: 2.5; marker-end: url(#arrow); }
+    </style>
+  </defs>
+  <rect width="960" height="480" rx="22" fill="#0f172a"/>
+  <text x="38" y="58" class="heading">订单处理架构</text>
+  <text x="38" y="89" class="detail">独立 SVG 源文件 · Pi 正文中的 Kitty PNG 预览</text>
+
+  <rect x="34" y="116" width="892" height="134" rx="16" fill="#172554"/>
+  <text x="54" y="147" class="lane">同步接入</text>
+  <rect x="54" y="164" width="210" height="68" rx="10" fill="#1e40af"/>
+  <rect x="374" y="164" width="210" height="68" rx="10" fill="#1e40af"/>
+  <rect x="694" y="164" width="210" height="68" rx="10" fill="#1e40af"/>
+  <path class="edge" d="M264 198 H365"/>
+  <path class="edge" d="M584 198 H685"/>
+  <text x="159" y="207" class="label" text-anchor="middle">客户端</text>
+  <text x="479" y="207" class="label" text-anchor="middle">订单 API</text>
+  <text x="799" y="207" class="label" text-anchor="middle">消息队列</text>
+
+  <rect x="34" y="267" width="892" height="168" rx="16" fill="#123031"/>
+  <text x="54" y="300" class="lane">异步处理</text>
+  <rect x="54" y="326" width="210" height="76" rx="10" fill="#115e59"/>
+  <rect x="374" y="326" width="210" height="76" rx="10" fill="#115e59"/>
+  <rect x="694" y="326" width="210" height="76" rx="10" fill="#115e59"/>
+  <path class="edge" d="M799 232 V317"/>
+  <path class="edge" d="M694 364 H593"/>
+  <path class="edge" d="M374 364 H273"/>
+  <text x="159" y="373" class="label" text-anchor="middle">用户通知</text>
+  <text x="479" y="373" class="label" text-anchor="middle">订单库</text>
+  <text x="799" y="373" class="label" text-anchor="middle">订单处理器</text>
+</svg>
