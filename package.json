@@ -1,6 +1,6 @@
 {
   "name": "pi-cc-diagrams",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Inline SVG previews and visual diagram review for Pi in Rex and other Kitty-compatible terminals.",
   "type": "module",
   "license": "MIT",
