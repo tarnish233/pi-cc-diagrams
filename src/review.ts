@@ -29,12 +29,12 @@ export function registerDiagramReview(pi: ExtensionAPI, getCache: () => PreviewC
   pi.registerTool({
     name: TOOL_NAME,
     label: "SVG 预检",
-    description: "Preview a local SVG draft using the same static renderer as the final Rex inline image. Inspects renderability and sends a private PNG to an image-capable model. Does not execute SVG scripts or publish the draft.",
+    description: "Render a local .svg draft and send a private PNG preview to an image-capable model (static only; does not run scripts or publish).",
     promptSnippet: "Inspect a saved SVG draft before delivering it",
     exposure: "model-only",
     annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     parameters: Type.Object({
-      path: Type.String({ minLength: 1, maxLength: 1024, description: "Project-relative path to the saved .svg file." }),
+      path: Type.String({ minLength: 1, maxLength: 1024, description: "Workspace-relative .svg path." }),
     }),
     async execute(toolCallId, params, signal, _onUpdate, ctx) {
       signal?.throwIfAborted();
