@@ -55,7 +55,19 @@ jobs:
             exit 1
           fi
 
-      - run: npm test
+      - name: Run tests
+        run: |
+          # Avoid scanning thousands of runner fonts concurrently inside the 3s raster timeout.
+          fc_dir="$(mktemp -d)"
+          trap 'rm -rf "$fc_dir"' EXIT
+          cat >"$fc_dir/fonts.conf" <<'EOF'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <dir>/usr/share/fonts/truetype/dejavu</dir>
+          </fontconfig>
+          EOF
+          FONTCONFIG_PATH="$fc_dir" node --test --test-concurrency=1 tests/*.test.mjs
       - run: npm run typecheck
 
   publish:
