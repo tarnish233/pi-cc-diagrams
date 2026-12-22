@@ -1,4 +1,7 @@
-import { existsSync, readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { homedir } from "node:os";
+import { isAbsolute, join } from "node:path";
 import { Resvg } from "@resvg/resvg-js";
 import { DOMParser, XMLSerializer } from "@xmldom/xmldom";
 
@@ -6,6 +9,8 @@ const SVG_NS = "http://www.w3.org/2000/svg";
 const BLOCKED_ELEMENTS = new Set(["foreignobject", "image", "feimage", "link"]);
 const FRAGMENT = /^#[\p{L}\p{N}_.:-]+$/u;
 const LOCAL_CSS_URL = /^url\s*\(\s*(?:"#[\p{L}\p{N}_.:-]+"|'#[\p{L}\p{N}_.:-]+'|#[\p{L}\p{N}_.:-]+)\s*\)/iu;
+const FONT_EXT = /\.(?:ttf|otf|ttc)$/i;
+const PNG_HEADER = Buffer.from("89504e470d0a1a0a", "hex");
 
 function checkStyle(value) {
   const css = value.replace(/\/\*[\s\S]*?\*\//g, "");
@@ -47,18 +52,89 @@ function staticPreviewSource(svg) {
   return new XMLSerializer().serializeToString(root);
 }
 
+function collectFonts(dir, depth = 0, out = []) {
+  if (depth > 3 || !existsSync(dir)) return out;
+  let entries;
+  try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return out; }
+  for (const entry of entries) {
+    const full = join(dir, entry.name);
+    if (entry.isDirectory()) collectFonts(full, depth + 1, out);
+    else if (entry.isFile() && FONT_EXT.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
 function fonts() {
   if (process.platform === "darwin") {
-    // Keep Latin styling and a CJK fallback without scanning all system fonts.
+    // Keep Latin styling, monospace, and a CJK fallback without scanning all system fonts.
     // Hiragino Sans GB is substantially faster than STHeiti for text-heavy SVGs.
     const hiragino = "/System/Library/Fonts/Hiragino Sans GB.ttc";
     const cjk = existsSync(hiragino) ? hiragino : "/System/Library/Fonts/STHeiti Medium.ttc";
+    const menlo = "/System/Library/Fonts/Menlo.ttc";
     const paths = ["/System/Library/Fonts/Helvetica.ttc", cjk];
     if (paths.every(existsSync)) {
-      return { loadSystemFonts: false, fontFiles: paths, defaultFontFamily: "Helvetica", sansSerifFamily: "Helvetica" };
+      const hasMenlo = existsSync(menlo);
+      return {
+        loadSystemFonts: false,
+        fontFiles: hasMenlo ? [...paths, menlo] : paths,
+        defaultFontFamily: "Helvetica",
+        sansSerifFamily: "Helvetica",
+        ...(hasMenlo ? { monospaceFamily: "Menlo" } : {}),
+      };
+    }
+  }
+  if (process.platform === "linux") {
+    const linuxFiles = [
+      ...collectFonts(join(homedir(), ".local/share/fonts")),
+      ...[
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+      ].filter(existsSync),
+    ];
+    const uniqueFiles = [...new Set(linuxFiles)];
+    if (uniqueFiles.length) {
+      const hasDejaVu = uniqueFiles.some((p) => p.endsWith("DejaVuSans.ttf"));
+      return {
+        loadSystemFonts: false,
+        fontFiles: uniqueFiles,
+        ...(hasDejaVu ? { defaultFontFamily: "DejaVu Sans", sansSerifFamily: "DejaVu Sans", monospaceFamily: "DejaVu Sans Mono" } : {}),
+      };
     }
   }
   return { loadSystemFonts: true };
+}
+
+function renderWithCli(svg, scale, fontCfg) {
+  const override = process.env.PI_CC_DIAGRAMS_RESVG?.trim();
+  if (override === "none") return null;
+  const candidates = [...new Set([
+    override || null,
+    "resvg",
+    "/opt/homebrew/bin/resvg",
+    "/usr/local/bin/resvg",
+  ].filter(Boolean))];
+
+  const args = ["--quiet", "--zoom", String(scale)];
+  if (fontCfg.loadSystemFonts === false) args.push("--skip-system-fonts");
+  for (const file of fontCfg.fontFiles ?? []) args.push("--use-font-file", file);
+  if (fontCfg.defaultFontFamily) args.push("--font-family", fontCfg.defaultFontFamily);
+  if (fontCfg.sansSerifFamily) args.push("--sans-serif-family", fontCfg.sansSerifFamily);
+  if (fontCfg.monospaceFamily) args.push("--monospace-family", fontCfg.monospaceFamily);
+  args.push("-", "-c");
+
+  for (const bin of candidates) {
+    if (isAbsolute(bin) && !existsSync(bin)) continue;
+    const res = spawnSync(bin, args, { input: svg, maxBuffer: 2 * 1024 * 1024, timeout: 7500 });
+    if (res.status === 0 && Buffer.isBuffer(res.stdout) && res.stdout.length >= 24 && res.stdout.subarray(0, PNG_HEADER.length).equals(PNG_HEADER)) {
+      return res.stdout;
+    }
+    if (res.error?.code === "ENOENT") continue;
+    // Any non-ENOENT CLI incompatibility falls back cleanly to @resvg/resvg-js.
+    return null;
+  }
+  return null;
 }
 
 try {
@@ -68,8 +144,10 @@ try {
   const { width, height } = new Resvg(svg, { font: { loadSystemFonts: false } });
   if (!Number.isFinite(width * height) || width < 1 || height < 1) throw new Error("Invalid SVG dimensions");
   const scale = Math.min(1.5, 1799 / width, 1799 / height, Math.sqrt(1_950_000 / (width * height)));
-  const image = new Resvg(svg, { font: fonts(), fitTo: { mode: "zoom", value: scale } });
-  process.stdout.write(image.render().asPng());
+  const fontCfg = fonts();
+  const png = renderWithCli(svg, scale, fontCfg)
+    ?? new Resvg(svg, { font: fontCfg, fitTo: { mode: "zoom", value: scale } }).render().asPng();
+  process.stdout.write(png);
 } catch (error) {
   process.stderr.write(String(error?.message ?? error).slice(0, 360));
   process.exitCode = 1;

@@ -91,3 +91,17 @@ test("coalesces conversions, reuses identical content and invalidates a changed 
   cache.close();
   assert.equal(cache.prepare("arch.svg"), undefined);
 });
+
+test("falls back cleanly to @resvg/resvg-js when resvg CLI is disabled", async (t) => {
+  const previous = process.env.PI_CC_DIAGRAMS_RESVG;
+  process.env.PI_CC_DIAGRAMS_RESVG = "none";
+  t.after(() => {
+    if (previous === undefined) delete process.env.PI_CC_DIAGRAMS_RESVG;
+    else process.env.PI_CC_DIAGRAMS_RESVG = previous;
+  });
+  const sample = await readFile(new URL("../examples/architecture.svg", import.meta.url));
+  const png = await rasterizeSvg(sample);
+  assert.ok(png.subarray(0, 8).equals(signature));
+  assert.equal(png.readUInt32BE(16), 1440);
+  assert.equal(png.readUInt32BE(20), 720);
+});

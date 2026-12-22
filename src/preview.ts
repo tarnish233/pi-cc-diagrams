@@ -7,11 +7,11 @@ import { fileURLToPath } from "node:url";
 import { isRelativeSvgPath } from "./markdown.ts";
 
 export const MAX_SVG_BYTES = 512 * 1024;
-const MAX_PNG_BYTES = 768 * 1024;
+const MAX_PNG_BYTES = 1024 * 1024;
 const MAX_CACHED_FILES = 12;
 const MAX_CONCURRENT = 2;
 // UI hooks wait for less time; this is the hard limit on background work.
-const WORKER_TIMEOUT_MS = 3000;
+const WORKER_TIMEOUT_MS = 8000;
 const PNG_HEADER = Buffer.from("89504e470d0a1a0a", "hex");
 const workerPath = fileURLToPath(new URL("./raster-worker.mjs", import.meta.url));
 
@@ -53,7 +53,7 @@ export async function rasterizeSvg(svg: Buffer, signal = new AbortController().s
     const child = spawn(process.execPath, [workerPath], {
       cwd: dirname(workerPath),
       stdio: ["pipe", "pipe", "pipe"],
-      env: Object.fromEntries(["HOME", "PATH", "LANG", "LC_ALL", "LC_CTYPE", "FONTCONFIG_PATH", "TEMP", "SYSTEMROOT"]
+      env: Object.fromEntries(["HOME", "PATH", "LANG", "LC_ALL", "LC_CTYPE", "FONTCONFIG_PATH", "TEMP", "SYSTEMROOT", "PI_CC_DIAGRAMS_RESVG"]
         .map((name) => [name, process.env[name]])),
     });
     let done = false;

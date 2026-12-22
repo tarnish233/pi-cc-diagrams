@@ -62,6 +62,7 @@ test("adds the bundled guidance as one prompt section, preserving existing instr
   assert.match(guidance, /用户明确要求图/);
   assert.match(guidance, /先预检，再交付/);
   assert.match(guidance, /`diagram_preview`/);
+  assert.match(guidance, /白底浅色画布/);
   assert.ok(guidance.length <= 650, `guidance.md too large: ${guidance.length} chars`);
   const previewTool = active.tools.get("diagram_preview");
   const previewSize = JSON.stringify({ name: previewTool.name, description: previewTool.description, parameters: previewTool.parameters }).length;
